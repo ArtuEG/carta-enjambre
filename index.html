@@ -478,17 +478,35 @@
 
       /* ============================================================
          ACCESO
-         El código no vive en el frontend: solo su hash SHA-256.
-         Para cambiar el código:
-           node tools/generar-hash.mjs 12345678
-         y reemplaza AUTH.hash con el resultado.
-         Con AUTH.mode = 'endpoint' se valida contra un servidor
-         (POST JSON { code } a AUTH.endpoint).
+         Los códigos no viven en el frontend: solo su hash SHA-256
+         con nombre. Se generan desde keys/keys.xlsx con:
+           python3 tools/generar-codigos.py
+         Con ACCESS.mode = 'endpoint' se valida contra un servidor
+         (POST JSON { code } a ACCESS.endpoint).
          ============================================================ */
-      const AUTH = {
+      const ACCESS = {
         mode: 'hash',
         salt: 'enjambre-nochebuena-2026',
-        hash: '01e1a957e4c973acefa7228e370ed4ba9caeb4cf661fcb72e1d4ff9f55af6cf1',
+        // hash SHA-256(salt + código) -> nombre
+        codes: {
+          'fc61acb5b1f55911fb0dc88e65bc3d0e570577d994ed6e729dea694513684bb4': 'ABIGAIL',
+          '194e56d7a4b5a591cd8f31ec8593e12b79898ba99dd0c61ed2803af26834d401': 'ABRAHAM',
+          'ec348155c1432a9d291aaa13a3f7dcb7113d5bad8c4ccb5813e556b65190ebf6': 'ADRIANA',
+          '1f53d9039ceadad6230d46f1fadfdb7fdfd0fd5c40b06182703831de623fe286': 'AYLIN',
+          'dcea30bc25534823129182825945002a9a906b11fc6af1d02fad548fcf406138': 'FERNANDA',
+          '807774ad81232ed7c1fa81f2df17f6a9b7be298b34bf0439caaea01e49fdc108': 'ISAI',
+          '67b8674d37d588d4ed42a6ba98d031f34f4f9887f14e0391638daaaf8a1b7e06': 'ITZEL',
+          '19b383dd149ce12b357c9a53d0b80aabf2aeb14379b6476596692998e6477001': 'JASEL',
+          '24ffa0bc8b26d26b7d159a2348c7d62cbfaacaeb7fcf60198db9f3922aa757e4': 'KARLYS',
+          'cd82b68434657533bd85ac3f0d1424d9177db80a954ffe12f8cf60822f02d547': 'LAU',
+          '0e1ee1fdd59f495fda2bdf0db3f3a3d7e7058f0ec3afb014093ed42a7b08a75f': 'LUPIS',
+          '90ea57a02883e52d7c33236d8846181307bed5a1ef439dde1e9a2f9d8a71d1d8': 'NANCY',
+          'ae809a7206cd57ad71a487d0f30ecd32819082ba4242e385063f1df6eef6bd24': 'PAOLA',
+          '7c69f15e2abaa0c81ed91ba4cb791546c78f7c897601c299465cf03a5968e325': 'RAFAEL',
+          '4332a523ca392eb3026013f0c32ac21203ba9ccf1d639d4e6b7331b0b041e389': 'RUBEN',
+          'c2e6f5806b0b1b5d91c96eb8d6697c7a95c4703b62d21fb386f2426cb1b89d6a': 'SELENE',
+          '456e3ba58447dc9fdea92863aa17965926fec42c805b38f4897a97ef1e25aea4': 'SILVIA'
+        },
         endpoint: ''
       };
       const ERROR_MSG = 'jajaja por no mandar tu foto. Espera el número mágico en el grupo para tener acceso.';
@@ -505,6 +523,11 @@
       let rafId = 0;
       let swarmStart = 0;
       const SWARM = { attack: 180, hold: 2600, release: 1400 };
+      let celebrateStart = 0;
+      const CELEBRATE = { attack: 200, hold: 2800, release: 1800 };
+      const HEART_COLORS = ['#E22126', '#F77E23', '#FFFFFF'];
+      const hearts = [];
+      const MAX_HEARTS = 90;
 
       const rand = (a, b) => a + Math.random() * (b - a);
 
@@ -559,6 +582,60 @@
         if (reduceMotion.matches) return;
         swarmStart = performance.now();
         start();
+      }
+
+      function celebrateLevel(now) {
+        if (!celebrateStart) return 0;
+        const e = now - celebrateStart;
+        if (e < CELEBRATE.attack) return e / CELEBRATE.attack;
+        if (e < CELEBRATE.hold) return 1;
+        if (e < CELEBRATE.hold + CELEBRATE.release) {
+          return 1 - (e - CELEBRATE.hold) / CELEBRATE.release;
+        }
+        celebrateStart = 0;
+        return 0;
+      }
+
+      function triggerCelebrate() {
+        if (reduceMotion.matches) return;
+        celebrateStart = performance.now();
+        start();
+      }
+
+      function spawnHeart(x, y) {
+        if (hearts.length >= MAX_HEARTS) return;
+        hearts.push({
+          x: x + rand(-6, 6),
+          y: y + rand(-3, 5),
+          vx: rand(-0.02, 0.02),
+          vy: rand(-0.12, -0.05),
+          size: rand(4.5, 9),
+          rot: rand(-0.6, 0.6),
+          vr: rand(-0.012, 0.012),
+          seed: rand(0, 100),
+          life: 0,
+          max: rand(1100, 1900),
+          color: HEART_COLORS[Math.floor(Math.random() * HEART_COLORS.length)]
+        });
+      }
+
+      function drawHeart(h) {
+        const k = h.life / h.max;
+        const alpha = k < 0.15 ? k / 0.15 : 1 - Math.max(0, (k - 0.55) / 0.45);
+        const s = h.size * (0.8 + k * 0.5);
+        ctx.save();
+        ctx.globalAlpha = Math.max(0, Math.min(1, alpha)) * 0.9;
+        ctx.translate(h.x, h.y);
+        ctx.rotate(h.rot);
+        ctx.fillStyle = h.color;
+        ctx.beginPath();
+        ctx.moveTo(0, -s * 0.2);
+        ctx.bezierCurveTo(0, -s * 0.55, -s * 0.55, -s * 0.55, -s * 0.55, -s * 0.15);
+        ctx.bezierCurveTo(-s * 0.55, s * 0.2, 0, s * 0.45, 0, s * 0.7);
+        ctx.bezierCurveTo(0, s * 0.45, s * 0.55, s * 0.2, s * 0.55, -s * 0.15);
+        ctx.bezierCurveTo(s * 0.55, -s * 0.55, 0, -s * 0.55, 0, -s * 0.2);
+        ctx.fill();
+        ctx.restore();
       }
 
       function drawStatic() {
@@ -661,7 +738,8 @@
       }
 
       function draw(now, dt) {
-        const swarm = swarmLevel(now);
+        const celebration = celebrateLevel(now);
+        const swarm = Math.max(swarmLevel(now), celebration);
         ctx.clearRect(0, 0, W, H);
 
         for (const b of bees) {
@@ -690,6 +768,23 @@
 
           drawTrail(b, now);
           drawBee(b, now);
+
+          if (celebration > 0.25 && Math.random() < 0.045 * celebration) {
+            spawnHeart(b.x, b.y);
+          }
+        }
+
+        for (let i = hearts.length - 1; i >= 0; i--) {
+          const h = hearts[i];
+          h.life += dt;
+          if (h.life >= h.max) {
+            hearts.splice(i, 1);
+            continue;
+          }
+          h.x += h.vx * dt + Math.sin(h.life * 0.006 + h.seed) * 0.4;
+          h.y += h.vy * dt;
+          h.rot += h.vr;
+          drawHeart(h);
         }
       }
 
@@ -802,24 +897,26 @@
       }
 
       async function validate(value) {
-        if (AUTH.mode === 'endpoint' && AUTH.endpoint) {
-          const res = await fetch(AUTH.endpoint, {
+        if (ACCESS.mode === 'endpoint' && ACCESS.endpoint) {
+          const res = await fetch(ACCESS.endpoint, {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({ code: value })
           });
-          return res.ok;
+          if (!res.ok) return null;
+          const data = await res.json().catch(() => ({}));
+          return data.name || 'Invitado';
         }
         if (!window.crypto || !window.crypto.subtle) {
           console.warn('crypto.subtle no está disponible: abre la página desde https.');
-          return false;
+          return null;
         }
-        const data = new TextEncoder().encode(AUTH.salt + value);
+        const data = new TextEncoder().encode(ACCESS.salt + value);
         const buf = await window.crypto.subtle.digest('SHA-256', data);
         const hex = Array.from(new Uint8Array(buf))
           .map(b => b.toString(16).padStart(2, '0'))
           .join('');
-        return hex === AUTH.hash;
+        return ACCESS.codes[hex] || null;
       }
 
       async function submit() {
@@ -828,15 +925,15 @@
         if (value.length !== 8) return;
         submitting = true;
         hideError();
-        let ok = false;
+        let name = null;
         try {
-          ok = await validate(value);
+          name = await validate(value);
         } catch (err) {
           console.warn('No se pudo validar el código:', err);
-          ok = false;
+          name = null;
         }
         submitting = false;
-        if (ok) succeed(); else fail();
+        if (name) succeed(name); else fail();
       }
 
       function fail() {
@@ -850,15 +947,16 @@
         flash();
       }
 
-      function succeed() {
+      function succeed(name) {
         locked = true;
         digits.forEach(d => { d.disabled = true; });
         row.classList.add('locked');
-        errorEl.textContent = 'Código correcto. Bienvenido al enjambre.';
+        errorEl.textContent = '¡Adelante, ' + name + '! 🐝';
         errorEl.classList.remove('nudge');
         errorEl.classList.add('visible', 'success');
         enterLink.hidden = false;
         card.classList.add('happy');
+        triggerCelebrate();
       }
 
       card.addEventListener('animationend', e => {
@@ -1021,7 +1119,8 @@
         const begin = () => {
           if (audio.readyState < 1) return;
           if (Number.isFinite(audio.duration) && audio.duration > 5 && !audio.currentTime) {
-            audio.currentTime = Math.random() * (audio.duration - 8);
+            // Solo la primera mitad de la canción.
+            audio.currentTime = Math.random() * (audio.duration / 2);
           }
           audio.volume = 0;
           audio.play().then(() => {
