@@ -1,0 +1,774 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#181B24">
+  <title>Bienvenido al enjambre · Nochebuena</title>
+  <meta name="description" content="Un panal navideño te espera antes de abrir tu carta de Nochebuena.">
+  <link rel="canonical" href="https://artueg.github.io/carta-enjambre/">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%90%9D%3C/text%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --navy: #181B24;
+      --green: #126837;
+      --red: #E22126;
+      --amber: #F77E23;
+      --white: #FFFFFF;
+      --font-display: 'DM Serif Display', Georgia, 'Times New Roman', serif;
+      --font-mono: 'Space Mono', 'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+    }
+    * { box-sizing: border-box; }
+    html { -webkit-text-size-adjust: 100%; }
+    html, body {
+      margin: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: var(--navy);
+    }
+    body {
+      position: fixed;
+      inset: 0;
+      color: var(--white);
+      font-family: var(--font-mono);
+      -webkit-tap-highlight-color: transparent;
+    }
+    #scene {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: block;
+      touch-action: none;
+      cursor: grab;
+    }
+    #scene.dragging { cursor: grabbing; }
+
+    .grain {
+      position: fixed;
+      inset: 0;
+      z-index: 2;
+      pointer-events: none;
+      opacity: .07;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)' opacity='0.55'/%3E%3C/svg%3E");
+      background-size: 160px 160px;
+    }
+    .vignette {
+      position: fixed;
+      inset: 0;
+      z-index: 2;
+      pointer-events: none;
+      background: radial-gradient(ellipse at 50% 45%, transparent 42%, rgba(0, 0, 0, .58) 100%);
+    }
+
+    .ui {
+      position: fixed;
+      inset: 0;
+      z-index: 3;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      padding: max(26px, env(safe-area-inset-top)) 18px max(26px, env(safe-area-inset-bottom));
+      pointer-events: none;
+      text-align: center;
+    }
+    .top {
+      animation: riseIn .9s cubic-bezier(.22, 1, .36, 1) both;
+    }
+    .eyebrow {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      margin: 0 0 10px;
+      font-size: 10px;
+      letter-spacing: .24em;
+      text-transform: uppercase;
+      color: rgba(255, 255, 255, .62);
+    }
+    .eyebrow .star { color: var(--amber); font-size: 12px; letter-spacing: 0; }
+    h1 {
+      margin: 0 0 8px;
+      font-family: var(--font-display);
+      font-weight: 400;
+      font-size: clamp(32px, 10vw, 52px);
+      line-height: 1.03;
+      letter-spacing: .01em;
+      text-shadow: 0 0 34px rgba(247, 126, 35, .22);
+    }
+    h1 em { font-style: italic; color: var(--amber); }
+    .for {
+      margin: 0;
+      font-size: 11px;
+      letter-spacing: .2em;
+      text-transform: uppercase;
+      color: rgba(255, 255, 255, .58);
+    }
+    .for strong {
+      color: var(--white);
+      font-weight: 700;
+      letter-spacing: .16em;
+    }
+
+    .bottom {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 14px;
+      animation: riseIn .9s cubic-bezier(.22, 1, .36, 1) .25s both;
+    }
+    .hint {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin: 0;
+      font-size: 9.5px;
+      letter-spacing: .2em;
+      text-transform: uppercase;
+      color: rgba(255, 255, 255, .4);
+    }
+    .hint::before,
+    .hint::after {
+      content: "";
+      width: 26px;
+      height: 1px;
+      background: rgba(255, 255, 255, .16);
+    }
+    .enter {
+      display: inline-block;
+      padding: 13px 22px;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: .16em;
+      text-transform: uppercase;
+      text-decoration: none;
+      color: var(--navy);
+      background: var(--amber);
+      border-radius: 6px;
+      box-shadow: 0 10px 30px rgba(247, 126, 35, .32);
+      pointer-events: auto;
+      transition: transform .2s ease, box-shadow .2s ease, background .2s ease;
+    }
+    .enter:hover,
+    .enter:focus-visible {
+      outline: none;
+      transform: translateY(-2px);
+      background: #ff923f;
+      box-shadow: 0 14px 36px rgba(247, 126, 35, .45);
+    }
+    .enter:active { transform: translateY(0); }
+
+    @keyframes riseIn {
+      from { opacity: 0; transform: translateY(14px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    @media (max-height: 600px) {
+      .ui { padding-top: 18px; padding-bottom: 18px; }
+      h1 { font-size: clamp(26px, 8vw, 38px); }
+      .bottom { gap: 9px; }
+      .enter { padding: 11px 18px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .top, .bottom { animation: none; }
+      .enter { transition: none; }
+    }
+  </style>
+</head>
+<body>
+  <canvas id="scene" aria-label="Árbol de panal navideño con abejas y nieve"></canvas>
+  <div class="grain" aria-hidden="true"></div>
+  <div class="vignette" aria-hidden="true"></div>
+
+  <div class="ui">
+    <div class="top">
+      <p class="eyebrow"><span class="star">✦</span> Enjambre · Nochebuena <span class="star">✦</span></p>
+      <h1>Feliz <em>Nochebuena</em></h1>
+      <p class="for">Para <strong id="recipient">invitado/a</strong> 🐝</p>
+    </div>
+    <div class="bottom">
+      <p class="hint">Arrastra para girar el panal</p>
+      <a class="enter" id="enterLetter" href="carta.html">Entrar a la carta →</a>
+    </div>
+  </div>
+
+  <script>
+    (() => {
+      'use strict';
+
+      /* ---------- Nombre ---------- */
+      const params = new URLSearchParams(window.location.search);
+      let name = params.get('nombre') || '';
+      if (!name) {
+        try { name = sessionStorage.getItem('enjambreNombre') || ''; } catch (err) {}
+      }
+      name = name.trim().slice(0, 40);
+      const enterLetter = document.getElementById('enterLetter');
+      if (name) {
+        document.getElementById('recipient').textContent = name;
+        document.title = 'Feliz Nochebuena, ' + name + ' · Enjambre';
+        enterLetter.href = 'carta.html?nombre=' + encodeURIComponent(name);
+      }
+
+      const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+      const canvas = document.getElementById('scene');
+      const ctx = canvas.getContext('2d');
+      if (!ctx) return;
+
+      const COLORS = {
+        green: '#126837',
+        greenLight: '#1c8f50',
+        greenDark: '#0c4126',
+        red: '#E22126',
+        amber: '#F77E23',
+        gold: '#FFD166',
+        white: '#FFFFFF'
+      };
+      const rand = (a, b) => a + Math.random() * (b - a);
+
+      let W = 0, H = 0, DPR = 1, CX = 0, CY = 0, F = 1;
+      const D = 900;
+
+      /* ---------- Estado de cámara ---------- */
+      let yaw = 0.35;
+      let pitch = 0.02;
+      let dragging = false;
+      let lastX = 0, lastY = 0;
+      let yawVel = 0;
+      let lastFrame = 0;
+
+      /* ---------- Árbol de panal (hexágonos 3D) ---------- */
+      const TREE_H = 330;
+      const TREE_R = 132;
+      const TOP_Y = TREE_H / 2;
+      const BASE_Y = -TREE_H / 2;
+      const tiles = [];
+
+      const ORNAMENT_COLORS = [COLORS.red, COLORS.amber, COLORS.gold];
+      const GREEN_COLORS = [COLORS.green, COLORS.greenLight, COLORS.greenDark];
+
+      function buildTree() {
+        const levels = 11;
+        const stepY = TREE_H / levels;
+        const size = 19;
+
+        for (let row = 0; row < levels; row++) {
+          const y = BASE_Y + (row + 0.55) * stepY;
+          const u = (y - BASE_Y) / TREE_H;
+          const radius = TREE_R * (1 - u * 0.94) + 6;
+          const circumference = 2 * Math.PI * radius;
+          const count = Math.max(1, Math.round(circumference / 40));
+          const offset = (row % 2) * (Math.PI / count);
+
+          for (let i = 0; i < count; i++) {
+            const theta = (i / count) * Math.PI * 2 + offset;
+            const ex = Math.cos(theta);
+            const ez = Math.sin(theta);
+            const cx = ex * radius;
+            const cz = ez * radius;
+
+            // Base tangente a la superficie del cono.
+            const tx = -ez, ty = 0, tz = ex;
+            const slope = -TREE_R / TREE_H;
+            const vx = slope * ex, vy = 1, vz = slope * ez;
+            const vLen = Math.hypot(vx, vy, vz);
+            const ux = vx / vLen, uy = vy / vLen, uz = vz / vLen;
+
+            const corners = [];
+            for (let k = 0; k < 6; k++) {
+              const a = (k * Math.PI) / 3 + Math.PI / 6;
+              const ca = Math.cos(a) * size;
+              const sa = Math.sin(a) * size;
+              corners.push({
+                x: cx + tx * ca + ux * sa,
+                y: y + ty * ca + uy * sa,
+                z: cz + tz * ca + uz * sa
+              });
+            }
+
+            const ornament = Math.random() < 0.17;
+            let fill;
+            if (ornament) {
+              fill = ORNAMENT_COLORS[Math.floor(Math.random() * ORNAMENT_COLORS.length)];
+            } else {
+              const shade = Math.random();
+              fill = shade < 0.15 ? GREEN_COLORS[2] : shade < 0.45 ? GREEN_COLORS[1] : GREEN_COLORS[0];
+            }
+
+            tiles.push({
+              corners,
+              fill,
+              ornament,
+              phase: rand(0, Math.PI * 2)
+            });
+          }
+        }
+      }
+
+      /* ---------- Luces en espiral ---------- */
+      const lights = [];
+      function buildLights() {
+        const count = 34;
+        for (let i = 0; i < count; i++) {
+          const t = i / (count - 1);
+          const y = BASE_Y + t * (TREE_H - 12);
+          const radius = TREE_R * (1 - t * 0.94) + 18;
+          const theta = t * Math.PI * 7.2 + 0.6;
+          lights.push({
+            x: Math.cos(theta) * radius,
+            y,
+            z: Math.sin(theta) * radius,
+            color: [COLORS.red, COLORS.amber, COLORS.gold, COLORS.greenLight][i % 4],
+            phase: i * 0.7
+          });
+        }
+      }
+
+      /* ---------- Nieve 3D ---------- */
+      const snow = [];
+      function buildSnow() {
+        const count = Math.min(620, Math.max(260, Math.round((W * H) / 1400)));
+        for (let i = 0; i < count; i++) {
+          snow.push({
+            x: rand(-620, 620),
+            y: rand(-420, 460),
+            z: rand(-560, 340),
+            speed: rand(22, 72),
+            size: rand(1.1, 3.4),
+            phase: rand(0, Math.PI * 2),
+            alpha: rand(.35, .9)
+          });
+        }
+      }
+
+      /* ---------- Abejas orbitales ---------- */
+      const bees = [];
+      function buildBees() {
+        const count = 13;
+        for (let i = 0; i < count; i++) {
+          bees.push({
+            angle: rand(0, Math.PI * 2),
+            radius: rand(165, 245),
+            y: rand(-150, 185),
+            bob: rand(12, 34),
+            speed: rand(0.35, 0.75) * (Math.random() < 0.5 ? 1 : -1),
+            size: rand(11, 19),
+            phase: rand(0, Math.PI * 2),
+            tilt: rand(-.4, .4)
+          });
+        }
+      }
+
+      function resize() {
+        DPR = Math.min(window.devicePixelRatio || 1, 2);
+        W = window.innerWidth;
+        H = window.innerHeight;
+        canvas.width = Math.round(W * DPR);
+        canvas.height = Math.round(H * DPR);
+        ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+        CX = W / 2;
+        CY = H * (W > 700 ? 0.53 : 0.5);
+        F = Math.min(W * 0.32, H * 0.195) * D / TREE_R;
+      }
+
+      function rotate(x, y, z) {
+        const cy = Math.cos(yaw), sy = Math.sin(yaw);
+        const x1 = x * cy - z * sy;
+        const z1 = x * sy + z * cy;
+        const cp = Math.cos(pitch), sp = Math.sin(pitch);
+        const y1 = y * cp - z1 * sp;
+        const z2 = y * sp + z1 * cp;
+        return { x: x1, y: y1, z: z2 };
+      }
+
+      function project(p) {
+        const denom = Math.max(120, D - p.z);
+        const k = F / denom;
+        return { x: CX + p.x * k, y: CY - p.y * k, k, z: p.z };
+      }
+
+      function drawBackground(time) {
+        const bg = ctx.createLinearGradient(0, 0, 0, H);
+        bg.addColorStop(0, '#141720');
+        bg.addColorStop(0.55, '#181B24');
+        bg.addColorStop(1, '#0b0d13');
+        ctx.fillStyle = bg;
+        ctx.fillRect(0, 0, W, H);
+
+        const g1 = ctx.createRadialGradient(CX, H * 0.9, 0, CX, H * 0.9, Math.max(W, H) * 0.75);
+        g1.addColorStop(0, 'rgba(18, 104, 55, .30)');
+        g1.addColorStop(1, 'rgba(18, 104, 55, 0)');
+        ctx.fillStyle = g1;
+        ctx.fillRect(0, 0, W, H);
+
+        const g2 = ctx.createRadialGradient(CX, H * 0.35, 0, CX, H * 0.35, Math.max(W, H) * 0.58);
+        g2.addColorStop(0, `rgba(247, 126, 35, ${0.1 + Math.sin(time * 0.7) * 0.025})`);
+        g2.addColorStop(0.55, 'rgba(226, 33, 38, .05)');
+        g2.addColorStop(1, 'rgba(226, 33, 38, 0)');
+        ctx.fillStyle = g2;
+        ctx.fillRect(0, 0, W, H);
+      }
+
+      function drawHoneycombBackground() {
+        const pulse = 0.03 + Math.sin(performance.now() * 0.0005) * 0.008;
+        ctx.save();
+        ctx.strokeStyle = `rgba(247, 126, 35, ${pulse})`;
+        ctx.lineWidth = 1.2;
+        const size = 46;
+        const dx = size * 1.5;
+        const dy = size * Math.sqrt(3);
+        const shift = (yaw * 26) % dx;
+        for (let row = -1; row < H / dy + 1; row++) {
+          for (let col = -1; col < W / dx + 2; col++) {
+            const cx = col * dx + shift + (row % 2 ? dx / 2 : 0);
+            const cy = row * dy / 2;
+            ctx.beginPath();
+            for (let k = 0; k < 6; k++) {
+              const a = (k * Math.PI) / 3;
+              const px = cx + Math.cos(a) * size * 0.62;
+              const py = cy + Math.sin(a) * size * 0.62;
+              if (k === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+            }
+            ctx.closePath();
+            ctx.stroke();
+          }
+        }
+        ctx.restore();
+      }
+
+      function drawSnowLayer(closer, time) {
+        ctx.save();
+        for (const f of snow) {
+          const isFront = f.z > 70;
+          if (closer !== isFront) continue;
+          const p = rotate(f.x + Math.sin(time * 0.45 + f.phase) * 5, f.y, f.z);
+          if (p.z > D - 80) continue;
+          const pr = project(p);
+          const size = Math.max(0.7, f.size * pr.k * 1.4);
+          const depthFade = closer ? 0.65 : 0.85;
+          ctx.globalAlpha = f.alpha * depthFade;
+          ctx.fillStyle = '#FFFFFF';
+          ctx.beginPath();
+          ctx.arc(pr.x, pr.y, size, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.restore();
+      }
+
+      function drawTree(time) {
+        ctx.save();
+        // Sombra / resplandor en el suelo
+        const glow = ctx.createRadialGradient(CX, CY + (TREE_H / 2) * (F / D), 0, CX, CY + (TREE_H / 2) * (F / D), Math.min(W, H) * 0.36);
+        glow.addColorStop(0, 'rgba(247, 126, 35, .16)');
+        glow.addColorStop(0.55, 'rgba(18, 104, 55, .10)');
+        glow.addColorStop(1, 'rgba(18, 104, 55, 0)');
+        ctx.fillStyle = glow;
+        ctx.fillRect(0, 0, W, H);
+
+        const drawables = [];
+
+        for (const tile of tiles) {
+          let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
+          const pts = [];
+          let zSum = 0;
+          for (const c of tile.corners) {
+            const r = rotate(c.x, c.y, c.z);
+            const pr = project(r);
+            pts.push(pr);
+            if (pr.x < minX) minX = pr.x;
+            if (pr.x > maxX) maxX = pr.x;
+            if (pr.y < minY) minY = pr.y;
+            if (pr.y > maxY) maxY = pr.y;
+            zSum += r.z;
+          }
+          drawables.push({
+            type: 'tile',
+            z: zSum / 6,
+            pts,
+            fill: tile.fill,
+            ornament: tile.ornament,
+            phase: tile.phase,
+            minX, minY, maxX, maxY
+          });
+        }
+
+        for (const l of lights) {
+          const r = rotate(l.x, l.y, l.z);
+          const pr = project(r);
+          drawables.push({ type: 'light', z: r.z, x: pr.x, y: pr.y, k: pr.k, color: l.color, phase: l.phase });
+        }
+
+        // Estrella / abeja luminosa en la punta
+        const topR = rotate(0, TOP_Y + 34, 0);
+        const topP = project(topR);
+        drawables.push({ type: 'star', z: topR.z + 8, x: topP.x, y: topP.y, k: topP.k });
+
+        drawables.sort((a, b) => a.z - b.z);
+
+        for (const d of drawables) {
+          if (d.type === 'tile') {
+            if (d.maxX < -20 || d.minX > W + 20 || d.maxY < -20 || d.minY > H + 20) continue;
+            ctx.beginPath();
+            ctx.moveTo(d.pts[0].x, d.pts[0].y);
+            for (let i = 1; i < 6; i++) ctx.lineTo(d.pts[i].x, d.pts[i].y);
+            ctx.closePath();
+            ctx.fillStyle = d.fill;
+            ctx.fill();
+
+            // Brillo de adorno
+            if (d.ornament) {
+              const shine = 0.28 + Math.sin(time * 2.1 + d.phase) * 0.16;
+              ctx.fillStyle = `rgba(255, 255, 255, ${Math.max(0.05, shine)})`;
+              ctx.fill();
+            }
+
+            // Borde de panal
+            ctx.strokeStyle = d.ornament ? 'rgba(255, 240, 200, .5)' : 'rgba(255, 186, 100, .38)';
+            ctx.lineWidth = Math.max(0.8, 1.2 * (d.pts[0].k || 1));
+            ctx.stroke();
+
+            // Celda interior
+            const cx = (d.pts[0].x + d.pts[2].x + d.pts[4].x) / 3;
+            const cy = (d.pts[0].y + d.pts[2].y + d.pts[4].y) / 3;
+            ctx.beginPath();
+            for (let i = 0; i < 6; i++) {
+              const px = cx + (d.pts[i].x - cx) * 0.56;
+              const py = cy + (d.pts[i].y - cy) * 0.56;
+              if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+            }
+            ctx.closePath();
+            ctx.strokeStyle = d.ornament ? 'rgba(24, 27, 36, .35)' : 'rgba(247, 126, 35, .3)';
+            ctx.lineWidth = 0.9;
+            ctx.stroke();
+          } else if (d.type === 'light') {
+            const tw = 0.55 + Math.sin(time * 2.6 + d.phase) * 0.35;
+            const radius = Math.max(1.2, 2.4 * d.k);
+            ctx.save();
+            ctx.globalAlpha = 0.25 + tw * 0.5;
+            ctx.fillStyle = d.color;
+            ctx.shadowColor = d.color;
+            ctx.shadowBlur = 12;
+            ctx.beginPath();
+            ctx.arc(d.x, d.y, radius, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.restore();
+          } else if (d.type === 'star') {
+            drawTopStar(d.x, d.y, d.k, time);
+          }
+        }
+        ctx.restore();
+      }
+
+      function drawTopStar(x, y, k, time) {
+        const pulse = 0.82 + Math.sin(time * 2.2) * 0.14;
+        const size = 20 * k * pulse;
+        ctx.save();
+        const glow = ctx.createRadialGradient(x, y, 0, x, y, size * 3.6);
+        glow.addColorStop(0, 'rgba(255, 209, 102, .55)');
+        glow.addColorStop(0.45, 'rgba(247, 126, 35, .22)');
+        glow.addColorStop(1, 'rgba(247, 126, 35, 0)');
+        ctx.fillStyle = glow;
+        ctx.beginPath();
+        ctx.arc(x, y, size * 3.6, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.translate(x, y);
+        ctx.rotate(Math.sin(time * 0.5) * 0.1);
+        ctx.fillStyle = '#FFE3A3';
+        ctx.shadowColor = '#F77E23';
+        ctx.shadowBlur = 18;
+        ctx.beginPath();
+        for (let i = 0; i < 8; i++) {
+          const r = i % 2 === 0 ? size : size * 0.34;
+          const a = (i * Math.PI) / 4 - Math.PI / 2;
+          const px = Math.cos(a) * r;
+          const py = Math.sin(a) * r;
+          if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+        }
+        ctx.closePath();
+        ctx.fill();
+        ctx.restore();
+      }
+
+      function drawBee(x, y, size, angle, time, alpha) {
+        const flap = 0.45 + Math.abs(Math.sin(time * 18 + x * 0.05)) * 0.55;
+        ctx.save();
+        ctx.globalAlpha = alpha;
+        ctx.translate(x, y);
+        ctx.rotate(angle);
+
+        // Estela
+        ctx.strokeStyle = 'rgba(247, 126, 35, .35)';
+        ctx.lineWidth = Math.max(1, size * 0.12);
+        ctx.beginPath();
+        ctx.moveTo(-size * 0.5, 0);
+        ctx.quadraticCurveTo(-size * 1.2, Math.sin(time * 5) * size * 0.2, -size * 1.7, 0);
+        ctx.stroke();
+
+        // Alas
+        ctx.fillStyle = 'rgba(255, 255, 255, .42)';
+        ctx.save();
+        ctx.scale(1, flap);
+        ctx.beginPath();
+        ctx.ellipse(-size * 0.12, -size * 0.55, size * 0.52, size * 0.24, -0.55, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.beginPath();
+        ctx.ellipse(size * 0.16, -size * 0.55, size * 0.46, size * 0.22, 0.55, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+
+        // Cuerpo
+        ctx.fillStyle = '#F7B733';
+        ctx.beginPath();
+        ctx.ellipse(0, 0, size * 0.55, size * 0.36, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Rayas
+        ctx.fillStyle = '#181B24';
+        for (const sx of [-0.16, 0.12]) {
+          ctx.beginPath();
+          ctx.ellipse(size * sx, 0, size * 0.1, size * 0.33, 0, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        // Aguijón
+        ctx.fillStyle = '#181B24';
+        ctx.beginPath();
+        ctx.moveTo(-size * 0.5, -size * 0.06);
+        ctx.lineTo(-size * 0.72, 0);
+        ctx.lineTo(-size * 0.5, size * 0.06);
+        ctx.closePath();
+        ctx.fill();
+
+        // Cabeza
+        ctx.fillStyle = '#181B24';
+        ctx.beginPath();
+        ctx.arc(size * 0.5, 0, size * 0.2, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Gorrito de Santa
+        ctx.fillStyle = '#E22126';
+        ctx.beginPath();
+        ctx.moveTo(size * 0.32, -size * 0.2);
+        ctx.quadraticCurveTo(size * 0.56, -size * 0.68, size * 0.86, -size * 0.58);
+        ctx.quadraticCurveTo(size * 0.62, -size * 0.42, size * 0.68, -size * 0.18);
+        ctx.closePath();
+        ctx.fill();
+        ctx.fillStyle = '#FFFFFF';
+        ctx.beginPath();
+        ctx.arc(size * 0.86, -size * 0.58, size * 0.09, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillRect(size * 0.31, -size * 0.27, size * 0.39, size * 0.09);
+
+        ctx.restore();
+      }
+
+      function drawBees(time) {
+        const beeItems = [];
+        for (const b of bees) {
+          b.angle += b.speed * 0.006;
+          const x = Math.cos(b.angle) * b.radius;
+          const z = Math.sin(b.angle) * b.radius;
+          const y = b.y + Math.sin(time * 1.5 + b.phase) * b.bob;
+          const r = rotate(x, y, z);
+          const pr = project(r);
+          if (pr.x < -60 || pr.x > W + 60 || pr.y < -60 || pr.y > H + 60) continue;
+          const vel = { x: -Math.sin(b.angle) * b.speed, z: Math.cos(b.angle) * b.speed };
+          const vr = rotate(vel.x, 0, vel.z);
+          const angle = Math.atan2(-(vr.y), vr.x);
+          beeItems.push({ x: pr.x, y: pr.y, z: r.z, size: Math.max(5, b.size * pr.k * 0.88), angle, alpha: r.z < -240 ? 0.55 : 0.95 });
+        }
+        beeItems.sort((a, b) => a.z - b.z);
+        for (const bee of beeItems) {
+          drawBee(bee.x, bee.y, bee.size, bee.angle, time, bee.alpha);
+        }
+      }
+
+      function render(time) {
+        drawBackground(time * 0.001);
+        drawHoneycombBackground();
+        drawSnowLayer(false, time * 0.001);
+        drawTree(time * 0.001);
+        drawBees(time * 0.001);
+        drawSnowLayer(true, time * 0.001);
+      }
+
+      function update(now) {
+        const dt = Math.min(0.05, (now - (lastFrame || now)) / 1000);
+        lastFrame = now;
+
+        if (!dragging && !reduceMotion.matches) {
+          yaw += (0.26 + yawVel) * dt;
+          yawVel *= Math.pow(0.06, dt);
+        } else if (!dragging) {
+          yawVel *= Math.pow(0.06, dt);
+        }
+
+        if (!reduceMotion.matches) {
+          const s = dt;
+          for (const f of snow) {
+            f.y -= f.speed * s;
+            if (f.y < -430) {
+              f.y = 470;
+              f.x = rand(-620, 620);
+              f.z = rand(-560, 340);
+            }
+          }
+        }
+
+        render(now);
+        if (!reduceMotion.matches) requestAnimationFrame(update);
+      }
+
+      function onDown(e) {
+        dragging = true;
+        lastX = e.clientX;
+        lastY = e.clientY;
+        yawVel = 0;
+        canvas.classList.add('dragging');
+        canvas.setPointerCapture && canvas.setPointerCapture(e.pointerId);
+      }
+      function onMove(e) {
+        if (!dragging) return;
+        const dx = e.clientX - lastX;
+        const dy = e.clientY - lastY;
+        lastX = e.clientX;
+        lastY = e.clientY;
+        yaw += dx * 0.009;
+        pitch = Math.max(-0.45, Math.min(0.5, pitch + dy * 0.005));
+        yawVel = dx * 0.55;
+        if (reduceMotion.matches) render(performance.now());
+      }
+      function onUp(e) {
+        dragging = false;
+        canvas.classList.remove('dragging');
+        if (canvas.releasePointerCapture) {
+          try { canvas.releasePointerCapture(e.pointerId); } catch (err) {}
+        }
+      }
+
+      canvas.addEventListener('pointerdown', onDown);
+      window.addEventListener('pointermove', onMove, { passive: true });
+      window.addEventListener('pointerup', onUp);
+      window.addEventListener('pointercancel', onUp);
+      window.addEventListener('resize', () => {
+        resize();
+        if (reduceMotion.matches) render(performance.now());
+      });
+
+      resize();
+      buildTree();
+      buildLights();
+      buildSnow();
+      buildBees();
+      render(performance.now());
+      if (!reduceMotion.matches) requestAnimationFrame(update);
+    })();
+  </script>
+</body>
+</html>
