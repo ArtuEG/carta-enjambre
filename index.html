@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#f6f1e7">
+  <title>Carta</title>
+  <style>
+    :root {
+      --paper: #f9f5ec;
+      --ink: #2e2a24;
+      --ink-soft: #6b6257;
+      --accent: #8a6d3b;
+      --line: #d9cfbe;
+      --shadow: 0 10px 30px rgba(60, 45, 20, .10);
+    }
+    * { box-sizing: border-box; }
+    html { -webkit-text-size-adjust: 100%; }
+    body {
+      margin: 0;
+      min-height: 100dvh;
+      padding: max(16px, env(safe-area-inset-top)) 14px max(24px, env(safe-area-inset-bottom));
+      background:
+        radial-gradient(1200px 600px at 50% -100px, #efe6d4 0%, transparent 60%),
+        linear-gradient(180deg, #ece3d0 0%, #e4d9c3 100%);
+      color: var(--ink);
+      font-family: Georgia, "Times New Roman", "Iowan Old Style", serif;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+    }
+    .letter {
+      width: 100%;
+      max-width: 640px;
+      background: var(--paper);
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      box-shadow: var(--shadow);
+      padding: 34px 24px 28px;
+      position: relative;
+      overflow: hidden;
+    }
+    .letter::before {
+      content: "";
+      position: absolute;
+      inset: 10px;
+      border: 1px solid rgba(138, 109, 59, .22);
+      border-radius: 6px;
+      pointer-events: none;
+    }
+    .ornament {
+      text-align: center;
+      color: var(--accent);
+      font-size: 15px;
+      letter-spacing: .5em;
+      margin: 0 0 22px;
+      text-indent: .5em;
+    }
+    h1 {
+      font-size: clamp(24px, 7vw, 30px);
+      font-weight: 400;
+      font-style: italic;
+      text-align: center;
+      margin: 0 0 6px;
+      letter-spacing: .01em;
+    }
+    .date {
+      text-align: center;
+      color: var(--ink-soft);
+      font-size: 13px;
+      font-style: italic;
+      margin: 0 0 26px;
+    }
+    .divider {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      color: var(--accent);
+      margin: 0 auto 26px;
+      max-width: 220px;
+    }
+    .divider::before, .divider::after {
+      content: "";
+      height: 1px;
+      flex: 1;
+      background: linear-gradient(90deg, transparent, var(--line), transparent);
+    }
+    .divider span { font-size: 13px; }
+    .body {
+      font-size: 17px;
+      line-height: 1.75;
+      margin: 0;
+    }
+    .body p { margin: 0 0 1.1em; }
+    .body p:first-of-type::first-letter {
+      float: left;
+      font-size: 3.1em;
+      line-height: .82;
+      padding: 6px 8px 0 0;
+      color: var(--accent);
+    }
+    .signature {
+      margin-top: 34px;
+      text-align: right;
+      font-style: italic;
+      color: var(--ink-soft);
+    }
+    .signature .name {
+      display: block;
+      margin-top: 6px;
+      font-style: normal;
+      font-size: 16px;
+      color: var(--ink);
+    }
+    .footer {
+      margin-top: 30px;
+      padding-top: 14px;
+      border-top: 1px solid var(--line);
+      text-align: center;
+      font-size: 11px;
+      letter-spacing: .14em;
+      text-transform: uppercase;
+      color: var(--ink-soft);
+    }
+    @media (min-width: 520px) {
+      body { padding: 40px 20px; }
+      .letter { padding: 48px 46px 38px; }
+      .body { font-size: 18px; }
+    }
+  </style>
+</head>
+<body>
+  <main class="letter" role="main">
+    <p class="ornament">✦ ✦ ✦</p>
+    <h1>Carta</h1>
+    <p class="date">[Ciudad], [fecha]</p>
+    <div class="divider" aria-hidden="true"><span>❦</span></div>
+
+    <div class="body">
+      <p>Estimado/a <strong>[Nombre]</strong>:</p>
+      <p>
+        Este es el espacio para el mensaje de la carta. Aquí va el texto que quieras
+        compartir: una invitación, un agradecimiento, una felicitación o cualquier
+        mensaje que tengas en mente.
+      </p>
+      <p>
+        Escríbeme el contenido y lo dejo listo, con el tono y la extensión que prefieras.
+      </p>
+    </div>
+
+    <div class="signature">
+      Con cariño,
+      <span class="name">[Firma]</span>
+    </div>
+
+    <div class="footer">Enjambre</div>
+  </main>
+</body>
+</html>
