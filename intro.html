@@ -127,15 +127,15 @@
       align-items: center;
       gap: 8px;
       margin: 0;
-      font-size: 9.5px;
-      letter-spacing: .2em;
+      font-size: 8.5px;
+      letter-spacing: .15em;
       text-transform: uppercase;
       color: rgba(255, 255, 255, .4);
     }
     .hint::before,
     .hint::after {
       content: "";
-      width: 26px;
+      width: 18px;
       height: 1px;
       background: rgba(255, 255, 255, .16);
     }
@@ -164,6 +164,86 @@
     }
     .enter:active { transform: translateY(0); }
 
+    /* ---------- Frase de canción ---------- */
+    .quote {
+      position: fixed;
+      left: 50%;
+      top: 49%;
+      z-index: 4;
+      width: min(350px, calc(100vw - 38px));
+      padding: 20px 22px 16px;
+      text-align: center;
+      background: linear-gradient(180deg, rgba(27, 30, 39, .97) 0%, rgba(19, 21, 28, .97) 100%);
+      border: 1px solid rgba(247, 126, 35, .42);
+      border-radius: 10px;
+      box-shadow: 0 26px 70px rgba(0, 0, 0, .6), 0 0 42px rgba(247, 126, 35, .17);
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+      transform: translate(-50%, -46%) scale(.94);
+      transition: opacity .28s ease, transform .45s cubic-bezier(.22, 1, .36, 1), visibility 0s linear .45s;
+    }
+    .quote::before {
+      content: "";
+      position: absolute;
+      inset: 6px;
+      border: 1px solid rgba(255, 255, 255, .06);
+      border-radius: 6px;
+      pointer-events: none;
+    }
+    .quote.show {
+      opacity: 1;
+      visibility: visible;
+      transform: translate(-50%, -50%) scale(1);
+      transition: opacity .28s ease, transform .45s cubic-bezier(.22, 1, .36, 1), visibility 0s;
+    }
+    .quote-kicker {
+      margin: 0 0 12px;
+      font-family: var(--font-mono);
+      font-size: 8.5px;
+      letter-spacing: .24em;
+      text-transform: uppercase;
+      color: rgba(247, 126, 35, .9);
+    }
+    .quote-text {
+      margin: 0 0 14px;
+      font-family: var(--font-display);
+      font-style: italic;
+      font-size: clamp(20px, 5.8vw, 25px);
+      line-height: 1.28;
+      color: rgba(255, 255, 255, .95);
+      text-wrap: balance;
+    }
+    .quote-meta {
+      margin: 0;
+      font-family: var(--font-mono);
+      font-size: 9.5px;
+      line-height: 1.6;
+      letter-spacing: .16em;
+      text-transform: uppercase;
+    }
+    .quote-song {
+      display: block;
+      color: var(--amber);
+      font-weight: 700;
+    }
+    .quote-album {
+      display: block;
+      color: rgba(255, 255, 255, .48);
+      font-size: 8.5px;
+      letter-spacing: .18em;
+    }
+    .quote-dismiss {
+      margin: 12px 0 0;
+      padding-top: 9px;
+      border-top: 1px solid rgba(255, 255, 255, .08);
+      font-family: var(--font-mono);
+      font-size: 7.5px;
+      letter-spacing: .18em;
+      text-transform: uppercase;
+      color: rgba(255, 255, 255, .32);
+    }
+
     @keyframes riseIn {
       from { opacity: 0; transform: translateY(14px); }
       to { opacity: 1; transform: translateY(0); }
@@ -176,7 +256,7 @@
     }
     @media (prefers-reduced-motion: reduce) {
       .top, .bottom { animation: none; }
-      .enter { transition: none; }
+      .enter, .quote { transition: none; }
     }
   </style>
 </head>
@@ -192,9 +272,19 @@
       <p class="for">Para <strong id="recipient">invitado/a</strong> 🐝</p>
     </div>
     <div class="bottom">
-      <p class="hint">Arrastra para girar el panal</p>
+      <p class="hint">Toca el árbol · Arrastra para girar</p>
       <a class="enter" id="enterLetter" href="carta.html">Entrar a la carta →</a>
     </div>
+  </div>
+
+  <div class="quote" id="quote" role="status" aria-live="polite">
+    <p class="quote-kicker">✦ Frase del enjambre ✦</p>
+    <blockquote class="quote-text" id="quoteText"></blockquote>
+    <p class="quote-meta">
+      <span class="quote-song" id="quoteSong"></span>
+      <span class="quote-album" id="quoteAlbum"></span>
+    </p>
+    <p class="quote-dismiss">Toca de nuevo para otra frase</p>
   </div>
 
   <script>
@@ -231,6 +321,77 @@
       };
       const rand = (a, b) => a + Math.random() * (b - a);
 
+      /* ---------- Frases de canciones de Enjambre ---------- */
+      const QUOTES = [
+        { text: 'Quiero que te vengas a vivir todos los días conmigo', song: 'Visita', album: 'Daltónico (2010)' },
+        { text: 'Te llamaré por sobre nombre mi dulce soledad', song: 'Dulce Soledad', album: 'Daltónico (2010)' },
+        { text: 'Soy el amante de mi enemigo', song: 'Enemigo', album: 'Daltónico (2010)' },
+        { text: 'Envidia de la gente que te puede mirar', song: 'Cobarde', album: 'Daltónico (2010)' },
+        { text: 'Quiero producir oscuridad con mis propios ojos al cerrar', song: 'Madrugada', album: 'Daltónico (2010)' },
+        { text: 'Corazón, te vi, ya no me engañas', song: 'Manía Cardíaca', album: 'El segundo es felino (2008)' },
+        { text: 'No me mires con esos ojos', song: 'Impacto', album: 'El segundo es felino (2008)' },
+        { text: 'No eres dulce; eres amarga', song: 'Néctar', album: 'El segundo es felino (2008)' },
+        { text: 'A nuestro ritmo vamos a bailar', song: 'Cámara de faltas', album: 'Los huéspedes del orbe (2012)' },
+        { text: 'Me voy a asfixiar sin mi elemento vital', song: 'Elemento', album: 'Los huéspedes del orbe (2012)' },
+        { text: 'Ya no sé qué voy a hacer, volví a perder otro amanecer', song: 'Somos ajenos', album: 'Los huéspedes del orbe (2012)' },
+        { text: 'Soy ordinario, ni hablar', song: 'El ordinario', album: 'Los huéspedes del orbe (2012)' },
+        { text: '¿Qué será que cuando me ves me alumbras?', song: 'Reflejo', album: 'Los huéspedes del orbe (2012)' },
+        { text: 'Me estás desangrando lentamente', song: 'Viceversa', album: 'Los huéspedes del orbe (2012)' },
+        { text: 'Porque se pueden marchitar lo que te venía a entregar: tulipanes', song: 'Tulipanes', album: 'Proaño (2014)' },
+        { text: 'En la oscuridad no encuentro remedio', song: 'Hematófago', album: 'Proaño (2014)' },
+        { text: 'Eres la prisión y la salida', song: 'Por esta razón', album: 'Proaño (2014)' },
+        { text: 'Tu existencia es dependencia', song: 'Semiluna', album: 'Proaño (2014)' },
+        { text: 'Un encuentro del tercer tipo', song: 'Tercer tipo', album: 'Imperfecto extraño (2017)' },
+        { text: 'No eres mía, me alejo, mi vida, en el espejo', song: 'Vida en el espejo', album: 'Imperfecto extraño (2017)' },
+        { text: 'No me hagas perder más de tu tiempo', song: 'Detéstame', album: 'Imperfecto extraño (2017)' },
+        { text: 'Siempre hay oportunidad, nunca es demasiado tarde', song: 'Luces de periferia', album: 'Imperfecto extraño (2017)' },
+        { text: 'Canta una vez más cuando me derrumbe', song: 'El derrumbe', album: 'Próximos prójimos (2020)' },
+        { text: 'Tu momento es todo, tu momento es corto', song: 'Relámpago', album: 'Próximos prójimos (2020)' },
+        { text: 'Déjame verte bailar, que me haces sonreír', song: 'Divergencia', album: 'Próximos prójimos (2020)' },
+        { text: 'Pues la luz solo se anuncia cuando hay oscuridad', song: 'Secuaz', album: 'Próximos prójimos (2020)' },
+        { text: 'Pueden ser extraños los días de abril', song: 'Extraños días de abril', album: 'Próximos prójimos (2020)' },
+        { text: 'Me alejo y sigues cerca, en memorias tercas', song: 'Necrópolis', album: 'Noches de Salón (2023)' }
+      ];
+
+      const quoteEl = document.getElementById('quote');
+      const quoteText = document.getElementById('quoteText');
+      const quoteSong = document.getElementById('quoteSong');
+      const quoteAlbum = document.getElementById('quoteAlbum');
+      let quoteDeck = [];
+      let lastQuote = null;
+      let quoteTimer = 0;
+
+      function shuffle(list) {
+        for (let i = list.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [list[i], list[j]] = [list[j], list[i]];
+        }
+        return list;
+      }
+
+      function nextQuote() {
+        if (!quoteDeck.length) {
+          quoteDeck = shuffle(QUOTES.slice());
+          if (quoteDeck.length > 1 && quoteDeck[quoteDeck.length - 1] === lastQuote) {
+            [quoteDeck[0], quoteDeck[quoteDeck.length - 1]] = [quoteDeck[quoteDeck.length - 1], quoteDeck[0]];
+          }
+        }
+        lastQuote = quoteDeck.pop();
+        return lastQuote;
+      }
+
+      function showQuote() {
+        const q = nextQuote();
+        quoteText.textContent = '“' + q.text + '”';
+        quoteSong.textContent = q.song;
+        quoteAlbum.textContent = q.album;
+        quoteEl.classList.remove('show');
+        void quoteEl.offsetWidth;
+        quoteEl.classList.add('show');
+        clearTimeout(quoteTimer);
+        quoteTimer = setTimeout(() => quoteEl.classList.remove('show'), 8000);
+      }
+
       let W = 0, H = 0, DPR = 1, CX = 0, CY = 0, F = 1;
       const D = 900;
 
@@ -239,8 +400,11 @@
       let pitch = 0.02;
       let dragging = false;
       let lastX = 0, lastY = 0;
+      let downX = 0, downY = 0, downTime = 0;
+      let moved = false;
       let yawVel = 0;
       let lastFrame = 0;
+      const ripples = [];
 
       /* ---------- Árbol de panal (hexágonos 3D) ---------- */
       const TREE_H = 330;
@@ -689,11 +853,36 @@
         }
       }
 
+      function drawRipples(now) {
+        for (let i = ripples.length - 1; i >= 0; i--) {
+          const r = ripples[i];
+          const life = (now - r.start) / 700;
+          if (life >= 1) {
+            ripples.splice(i, 1);
+            continue;
+          }
+          const radius = 6 + life * 46;
+          ctx.save();
+          ctx.globalAlpha = (1 - life) * 0.65;
+          ctx.strokeStyle = COLORS.amber;
+          ctx.lineWidth = 2.2 * (1 - life) + 0.6;
+          ctx.beginPath();
+          ctx.arc(r.x, r.y, radius, 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.globalAlpha = (1 - life) * 0.28;
+          ctx.beginPath();
+          ctx.arc(r.x, r.y, radius * 0.55, 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.restore();
+        }
+      }
+
       function render(time) {
         drawBackground(time * 0.001);
         drawHoneycombBackground();
         drawSnowLayer(false, time * 0.001);
         drawTree(time * 0.001);
+        drawRipples(time);
         drawBees(time * 0.001);
         drawSnowLayer(true, time * 0.001);
       }
@@ -726,15 +915,24 @@
       }
 
       function onDown(e) {
+        if (dragging) return;
         dragging = true;
-        lastX = e.clientX;
-        lastY = e.clientY;
+        moved = false;
+        lastX = downX = e.clientX;
+        lastY = downY = e.clientY;
+        downTime = performance.now();
         yawVel = 0;
         canvas.classList.add('dragging');
-        canvas.setPointerCapture && canvas.setPointerCapture(e.pointerId);
+        if (canvas.setPointerCapture) {
+          try { canvas.setPointerCapture(e.pointerId); } catch (err) {}
+        }
       }
       function onMove(e) {
         if (!dragging) return;
+        if (!moved) {
+          if (Math.hypot(e.clientX - downX, e.clientY - downY) > 8) moved = true;
+          else return;
+        }
         const dx = e.clientX - lastX;
         const dy = e.clientY - lastY;
         lastX = e.clientX;
@@ -745,10 +943,18 @@
         if (reduceMotion.matches) render(performance.now());
       }
       function onUp(e) {
+        if (!dragging) return;
+        const wasTap = !moved && performance.now() - downTime < 550;
         dragging = false;
         canvas.classList.remove('dragging');
         if (canvas.releasePointerCapture) {
           try { canvas.releasePointerCapture(e.pointerId); } catch (err) {}
+        }
+        if (wasTap) {
+          if (!reduceMotion.matches) {
+            ripples.push({ x: e.clientX, y: e.clientY, start: performance.now() });
+          }
+          showQuote();
         }
       }
 
