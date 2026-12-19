@@ -604,7 +604,7 @@
       </div>
       <h2 class="photo-name" id="photoName" tabindex="-1"></h2>
       <p class="photo-sub">Ya estás dentro del enjambre</p>
-      <a class="enter" href="carta.html">Abrir la carta →</a>
+      <a class="enter" id="enterLink" href="carta.html">Abrir la carta →</a>
     </article>
   </section>
 
@@ -1012,6 +1012,7 @@
       const photoImg = document.getElementById('photoImg');
       const photoFrame = document.getElementById('photoFrame');
       const photoName = document.getElementById('photoName');
+      const enterLink = document.getElementById('enterLink');
       const card = document.getElementById('card');
       const flashEl = document.getElementById('flash');
 
@@ -1142,6 +1143,8 @@
         };
         photoImg.alt = 'Foto de ' + name;
         photoImg.src = file;
+        enterLink.href = 'carta.html?nombre=' + encodeURIComponent(name);
+        try { sessionStorage.setItem('enjambreNombre', name); } catch (err) {}
         photoName.textContent = name + ' ';
         const bee = document.createElement('span');
         bee.className = 'bee';
